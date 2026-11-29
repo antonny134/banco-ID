@@ -1,8 +1,12 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "main.py": {
-      "includeFiles": "{index.html,perfil.html,perfil.json,paginas/**}"
+  "builds": [
+    {
+      "src": "main.py",
+      "use": "@vercel/python",
+      "config": {
+        "includeFiles": ["index.html", "perfil.html", "paginas/**"]
+      }
     }
-  }
+  ],
+  "routes": [{ "src": "/(.*)", "dest": "main.py" }]
 }

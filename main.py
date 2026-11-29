@@ -339,7 +339,7 @@ def garantir_perfil_ids() -> dict:
         alterado = False
         perfis = ler_json(PERFIS_JSON, {})
         perfis_alterados = False
-        for chave, dados in usuarios.items():
+        for dados in usuarios.values():
             if not dados.get("perfil_id"):
                 dados["perfil_id"] = uuid.uuid4().hex
                 alterado = True
@@ -617,7 +617,7 @@ async def enviar_pdf(
         "data_compartilhado": None,
     }
     await asyncio.to_thread(
-        persistir_pdf, pdf_id, bytes(conteudo), meta, usuario["chave"]
+        persistir_pdf, pdf_id, conteudo, meta, usuario["chave"]
     )
     return {"id": pdf_id, "nome": nome_seguro, "compartilhado": False}
 
