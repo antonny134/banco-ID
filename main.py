@@ -85,6 +85,7 @@ USUARIOS_JSON = DADOS_DIR / "usuarios.json"  # contas (senha só em hash)
 SESSOES_JSON = DADOS_DIR / "sessoes.json"  # tokens de login (só o hash)
 PDFS_JSON = DADOS_DIR / "pdfs.json"  # dono e estado de cada PDF
 REACOES_JSON = DADOS_DIR / "reacoes.json"  # votos por PDF e conta
+PERFIS_JSON = DATA_ROOT / "perfil.json"  # dados públicos dos perfis
 
 ITERACOES_HASH = 200_000
 trava = threading.RLock()
@@ -336,12 +337,23 @@ def garantir_perfil_ids() -> dict:
     with trava:
         usuarios = ler_json(USUARIOS_JSON, {})
         alterado = False
+        perfis = ler_json(PERFIS_JSON, {})
+        perfis_alterados = False
         for chave, dados in usuarios.items():
             if not dados.get("perfil_id"):
                 dados["perfil_id"] = uuid.uuid4().hex
                 alterado = True
+            perfil_id = dados["perfil_id"]
+            if perfil_id not in perfis:
+                perfis[perfil_id] = {
+                    "nome": dados["nome"],
+                    "criado": dados.get("criado"),
+                }
+                perfis_alterados = True
         if alterado:
             salvar_json(USUARIOS_JSON, usuarios)
+        if perfis_alterados:
+            salvar_json(PERFIS_JSON, perfis)
         DADOS_DE_USUARIOS[:] = [
             {"chave": chave, **deepcopy(dados)}
             for chave, dados in usuarios.items()
