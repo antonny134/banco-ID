@@ -575,7 +575,11 @@ def listar_publicos(
 
 @app.get("/")
 def inicio():
-    # vai para a pagina inicial
+    return FileResponse(BASE_DIR / "index.html")
+
+
+@app.get("/index.html")
+def abrir_index_html():
     return FileResponse(BASE_DIR / "index.html")
 
 
@@ -776,6 +780,11 @@ def abrir_perfil_publico(perfil_id: str):
     usuarios = garantir_perfil_ids()
     if not any(dados.get("perfil_id") == perfil_id for dados in usuarios.values()):
         raise HTTPException(404, "Perfil não encontrado.")
+    return FileResponse(BASE_DIR / "perfil.html")
+
+
+@app.get("/perfil.html")
+def abrir_perfil_html():
     return FileResponse(BASE_DIR / "perfil.html")
 
 
